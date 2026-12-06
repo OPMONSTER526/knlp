@@ -1,0 +1,274 @@
+WEB3 TECHNOLOGIES PRACTICAL
+===========================================================
+
+OPTION 1: WSL2 + UBUNTU (RECOMMENDED)
+-----------------------------------------------------------
+Requirements: Windows 10 (version 2004+) or Windows 11, and admin access.
+
+1. Search for PowerShell in Windows search, right-click it and choose Run as administrator.
+2. Run this command: wsl --install -d Ubuntu-22.04
+3. Restart the computer.
+4. After the restart, the Ubuntu app opens by itself. Create your username and password there.
+5. Check in the Ubuntu terminal: lsb_release -a
+6. Now run these commands in the Ubuntu terminal:
+   - sudo apt update && sudo apt upgrade -y
+   - sudo apt install nodejs npm git openjdk-11-jdk -y
+   - node -v and npm -v
+7. Install Docker Desktop: download the Windows version from docker.com.
+8. Open Docker Desktop, go to Settings -> Resources -> WSL Integration, turn ON Ubuntu-22.04, then click Apply & Restart.
+9. Check in the Ubuntu terminal: docker --version and docker run hello-world
+10. Now do the remaining steps of Practical 1 (Fabric, Ganache, Truffle) in this same Ubuntu terminal.
+
+
+TIPS: BEFORE THE EXAM - 3 TYPES OF PRACTICALS
+-----------------------------------------------------------
+Hardhat practicals (3, 5, 8, 10A) run without Docker, so do these first in the exam.
+Fabric practicals (2, 4, 6, 7, 9, 10B) need Ubuntu + Docker + Fabric samples.
+
+Type                                  | Practicals            | What you need
+--------------------------------------|-----------------------|--------------------------------
+Installation                          | 1                     | Ubuntu terminal
+Node.js / Hardhat (no Docker)         | 3, 5, 8, 10A          | Node.js, npm
+Hyperledger Fabric (needs Docker)     | 2, 4, 6, 7, 9, 10B    | Docker, Fabric samples, Node.js
+
+
+EXAM TIPS
+-----------------------------------------------------------
+- First check node -v and docker --version to see what is installed in the lab.
+- In Fabric practicals, always run ./network.sh down first.
+- If Docker gives "permission denied", put sudo before the command.
+- If the lab has no Docker, ask your teacher whether simulation is allowed.
+- In the journal, the real run of the Fabric practicals was not done in the sandbox. Practice them once on your own Ubuntu + Docker setup.
+- The complete code for the code files (.sol, .js) is in the journal: in the exam, write the file name and copy the code from the journal.
+
+
+===========================================================
+PRACTICAL 1: SOFTWARE INSTALLATION
+===========================================================
+Aim: Install Docker, Node.js, Java, Hyperledger Fabric and Ethereum tools.
+
+1. Open the terminal (Ctrl+Alt+T).
+2. Update the package list: sudo apt update
+3. Install Docker: sudo apt install docker.io -y
+4. Check Docker: docker --version
+5. Start Docker: sudo systemctl start docker
+6. Enable Docker on boot: sudo systemctl enable docker
+7. Test Docker: sudo docker run hello-world
+8. Install Node.js and npm: sudo apt install nodejs npm -y
+9. Check: node -v and npm -v
+10. Install Java: sudo apt install openjdk-11-jdk -y
+11. Check: java -version and javac -version
+12. Install Git: sudo apt install git -y
+13. Install Fabric:
+    - curl -sSLO https://raw.githubusercontent.com/hyperledger/fabric/main/scripts/install-fabric.sh
+    - chmod +x install-fabric.sh
+    - ./install-fabric.sh docker samples binary
+14. Install Ganache: sudo npm install -g ganache
+15. Install Truffle: sudo npm install -g truffle
+16. Run Ganache: ganache (it listens on RPC 127.0.0.1:8545).
+
+Output: The version number of every command and the "Hello from Docker!" message.
+
+
+===========================================================
+PRACTICAL 2: FABRIC NETWORK AND JAVA CHAINCODE
+===========================================================
+Aim: Create a Hyperledger Fabric network and deploy Java chaincode.
+
+1. Check Docker: docker --version
+2. Go to the Fabric samples folder: cd fabric-samples/test-network
+3. Clean up the old network: ./network.sh down
+4. Start the network and create a channel: ./network.sh up createChannel -c mychannel
+5. Deploy the Java chaincode:
+   ./network.sh deployCC -ccn basic -ccp ../asset-transfer-basic/chaincode-java -ccl java
+6. Set environment variables:
+   - export PATH=${PWD}/../bin:$PATH
+   - export FABRIC_CFG_PATH=$PWD/../config/
+   - export CORE_PEER_TLS_ENABLED=true
+   - export CORE_PEER_LOCALMSPID=Org1MSP
+   - export CORE_PEER_TLS_ROOTCERT_FILE=${PWD}/organizations/peerOrganizations/org1.example.com/peers/peer0.org1.example.com/tls/ca.crt
+   - export CORE_PEER_MSPCONFIGPATH=${PWD}/organizations/peerOrganizations/org1.example.com/users/Admin@org1.example.com/msp
+   - export CORE_PEER_ADDRESS=localhost:7051
+7. Query the assets:
+   peer chaincode query -C mychannel -n basic -c '{"Args":["GetAllAssets"]}'
+8. Shut down the network: ./network.sh down
+
+Output: A JSON list of assets (asset1, asset2 ...).
+
+
+===========================================================
+PRACTICAL 3: TRANSACTIONS AND RULES TEST (HARDHAT)
+===========================================================
+Aim: Build an app to run transactions and test the network's rules.
+
+1. Create a folder: mkdir p3 && cd p3
+2. Initialise the project: npm init -y
+3. Install the libraries: npm install ethers hardhat@2
+4. Run the local blockchain in Terminal 1: npx hardhat node
+5. In Terminal 2, create the chain-test.js file (code from the journal).
+6. In the provider line, turn off the cache:
+   new ethers.JsonRpcProvider(RPC, undefined, { cacheTimeout: -1 })
+7. Run the script: node chain-test.js; echo "exit code: $?"
+8. Run it again and confirm the result.
+
+Output: 10/10 checks passed, exit code: 0.
+
+
+===========================================================
+PRACTICAL 4: ASSET-TRANSFER APP (FABRIC)
+===========================================================
+Aim: Deploy an asset-transfer app on a Fabric network.
+
+1. Go to the chaincode folder: cd fabric-asset/chaincode
+2. Install dependencies: npm install
+3. Test the rules: npm test (4 tests pass)
+4. Start the network:
+   - cd fabric-samples/test-network
+   - ./network.sh down
+   - ./network.sh up createChannel -c mychannel
+5. Deploy the chaincode:
+   ./network.sh deployCC -ccn asset -ccp ../../fabric-asset/chaincode -ccl javascript
+6. Go to the app folder: cd ../../fabric-asset/app && npm install
+7. Run the app: FABRIC_SAMPLES=../../fabric-samples node app.js
+8. Check the exit code: echo $? (it should be 0).
+
+Output: All PASS checks (create, transfer, duplicate ID rejected, etc.).
+
+
+===========================================================
+PRACTICAL 5: FITNESS CLUB REWARDS (SOLIDITY + HARDHAT)
+===========================================================
+Aim: Track fitness reward points on the blockchain.
+
+1. Create a folder and enter it: mkdir fitness && cd fitness
+2. npm init -y
+3. npm install --save-dev hardhat@2 @nomicfoundation/hardhat-toolbox@5
+4. Create the Hardhat project: npx hardhat (choose a JavaScript project).
+5. Create contracts/FitnessRewards.sol (code from the journal).
+6. Create scripts/deploy.js and test/FitnessRewards.test.js.
+7. Compile: npx hardhat compile
+8. Run the tests: npx hardhat test (9 passing)
+9. Terminal 1: npx hardhat node
+10. Terminal 2: npx hardhat run scripts/deploy.js --network localhost
+
+Output: 9 passing, "Deployed at: 0x5Fb...", "Verify #1 ... true".
+
+
+===========================================================
+PRACTICAL 6: MEMBER REWARDS WEB APP (FABRIC)
+===========================================================
+Aim: Build a track-and-trace web app on Fabric.
+
+1. Chaincode test: cd fabric-rewards/chaincode && npm install && npm test
+2. Server test: cd ../server && npm install && npm test
+3. Start Fabric:
+   - cd fabric-samples/test-network
+   - ./network.sh down
+   - ./network.sh up createChannel -c mychannel
+4. Deploy:
+   ./network.sh deployCC -ccn rewards -ccp ../../fabric-rewards/chaincode -ccl javascript
+5. Start the web app: cd ../../fabric-rewards/server, then
+   STAFF_KEY='mysecretkey123' FABRIC_SAMPLES=../../fabric-samples npm start
+6. Open in the browser: http://localhost:3000
+7. Enter the staff key, register a member, check in, award/redeem points and view the Trace table.
+
+Output: The member's points, the trace table, "Verified twice".
+
+
+===========================================================
+PRACTICAL 7: CAR AUCTION (FABRIC NODE SDK)
+===========================================================
+Aim: Invoke the car auction chaincode and store the results.
+
+1. Chaincode test: cd car-auction/chaincode && npm install && npm test (7 pass)
+2. Start the network: cd fabric-samples/test-network, ./network.sh down,
+   ./network.sh up createChannel -c mychannel
+3. Deploy:
+   ./network.sh deployCC -ccn carauction -ccp ../../car-auction/chaincode -ccl javascript
+4. Go to the app folder: cd ../../car-auction/app && npm install
+5. Run the app: FABRIC_SAMPLES=../../fabric-samples node app.js
+
+Output: Hello World, create car, bids, sold, 20/20 checks passed.
+
+
+===========================================================
+PRACTICAL 8: IOT ASSET TRACKING (NODE-RED)
+===========================================================
+Aim: Write IoT data to the blockchain through Node-RED.
+
+1. mkdir iot && cd iot && npm init -y
+2. npm install --save-dev hardhat@2 @nomicfoundation/hardhat-ethers@3 ethers@6
+3. Create contracts/AssetTracker.sol, hardhat.config.js, scripts/deploy.js (code from the journal).
+4. Terminal 1: npx hardhat node
+5. Terminal 2: npx hardhat compile
+6. npx hardhat run scripts/deploy.js --network localhost
+   (copy the contract address that gets printed).
+7. Install Node-RED: sudo npm install -g --unsafe-perm node-red
+8. cd ~/.node-red && npm install ethers@6
+9. In settings.js, set functionExternalModules: true.
+10. Run: node-red, then open http://127.0.0.1:1880 in the browser.
+11. Build the flows: Load Config (enter your contract address), Register Asset,
+    Simulate IoT Sensor (every 10 sec), Write to Blockchain, Read Blockchain.
+12. Click the "Register asset" inject node and wait 50 sec.
+13. Open http://127.0.0.1:1880/history/ASSET-001 in the browser.
+14. Security test: npx hardhat console --network localhost, and from the attacker account
+    call updateLocation; "Not authorised IoT reporter" should appear.
+
+Output: JSON of 5+ readings, ALERT_TEMP when temp is above 8, attacker's transaction rejected.
+
+
+===========================================================
+PRACTICAL 9: GLOBAL FINANCE APP
+===========================================================
+Aim: Build a Node.js smart contract and web app for cross-border payments.
+
+1. mkdir -p ~/global-finance/chaincode/lib && cd ~/global-finance/chaincode
+2. Create package.json, index.js, lib/globalFinanceContract.js (code from the journal).
+3. npm install
+4. Check: node -e "require('./index.js'); console.log('chaincode loads OK')"
+5. Start the network: cd ~/fabric-samples/test-network, then
+   ./network.sh up createChannel -c mychannel
+6. Deploy:
+   ./network.sh deployCC -ccn globalfinance -ccp ~/global-finance/chaincode -ccl javascript
+7. cd ~/global-finance/app && npm init -y && npm install express@4 fabric-network@2.2.20
+8. Create server.js and public/index.html (code from the journal).
+9. npm start, then open http://localhost:3000 in the browser.
+10. Test:
+    - Initialise the ledger.
+    - Send 500 USD to INR.
+    - Send 15000 USD to EUR (flagged).
+    - Send a very large amount (error).
+    - Open a GBP account.
+    - View the audit trail.
+    - Initialise the ledger again.
+
+Output: 500 USD = 41,750 INR, 15,000 USD = 13,800 EUR (flagged), "Insufficient funds" error.
+
+
+===========================================================
+PRACTICAL 10: VOTING APP (ETHEREUM AND FABRIC)
+===========================================================
+Aim: Build a voting application on Ethereum and Hyperledger.
+
+PART A: ETHEREUM
+-----------------------------------------------------------
+1. mkdir voting && cd voting && npm init -y
+2. npm install --save-dev hardhat@2 @nomicfoundation/hardhat-ethers@3 ethers@6
+3. npm install express@4
+4. Create contracts/Voting.sol, hardhat.config.js, scripts/deploy.js, server.js,
+   public/index.html (code from the journal).
+5. Terminal 1: npx hardhat node
+6. Terminal 2: npx hardhat compile
+7. npx hardhat run scripts/deploy.js --network localhost
+8. node server.js, then open http://localhost:3000.
+9. Test: Voter 1 votes, vote again (error), Voter 6 (unregistered) votes (error),
+   close the election, view the winner, vote after closing (error).
+
+PART B: HYPERLEDGER FABRIC
+-----------------------------------------------------------
+1. cd ~/fabric-samples/test-network
+2. ./network.sh up createChannel -c mychannel
+3. ./network.sh deployCC -ccn voting -ccp ~/voting-fabric/chaincode -ccl javascript -ccep "OR('Org1MSP.peer','Org2MSP.peer')"
+4. Run from the Peer CLI: InitElection, Vote, CloseElection, GetResults.
+
+Output: Alice won with 2 votes; "Already voted", "Not registered", "Election closed" errors appeared.
