@@ -1,0 +1,953 @@
+==============================================================================
+DATA VISUALISATION PRACTICALS
+Name : Ravindra R. Rajbhar        Roll No : 102
+==============================================================================
+
+HOW TO RUN
+ 1. Har practical ka code alag .py file mein save karo (file name har practical ke upar likha hai).
+ 2. Practical ke upar likhi hui "pip install ..." lines Command Prompt / Terminal mein ek-ek karke chalao.
+ 3. Phir run karo:  python file_name.py
+ 4. Har program apna sample data khud banata hai, koi external file nahi chahiye.
+ 5. Charts wali programs mein chart window khulegi. Aage badhne ke liye window band karo.
+
+AGAR SAARE PRACTICALS KE PACKAGES EK BAAR MEIN INSTALL KARNE HAIN:
+ pip install numpy
+ pip install pandas
+ pip install matplotlib
+ pip install scipy
+ pip install lxml
+ pip install openpyxl
+
+NOTE: sqlite3 Python ke saath already aata hai, use install nahi karna.
+
+
+==============================================================================
+PRACTICAL 1: ONE-DIMENSIONAL DATA USING SERIES
+==============================================================================
+AIM       : Create one-dimensional data using Series and perform various operations on it.
+FILE NAME : p01_series.py
+
+TERMINAL MEIN YE LIKHNA HAI (ek-ek line chalao):
+    pip install numpy
+    pip install pandas
+
+RUN KARNE KE LIYE:
+    python p01_series.py
+
+----------------------------- CODE START ------------------------------------
+# Practical 1: Create one-dimensional data using Series and perform operations
+import numpy as np
+import pandas as pd
+
+print("=== 1. Creating a Series ===")
+marks = pd.Series([78, 85, 62, 91, 70],
+                  index=["Amit", "Bela", "Chirag", "Divya", "Esha"], name="Marks")
+print(marks, "\n")
+from_dict = pd.Series({"Mon": 20, "Tue": 25, "Wed": 22})   # from a dictionary
+from_scalar = pd.Series(7, index=["a", "b", "c"])          # from a scalar
+from_array = pd.Series(np.arange(10, 60, 10))              # from a NumPy array
+print(from_dict, "\n", from_scalar, "\n", from_array, "\n")
+
+print("=== 2. Attributes ===")
+print("Index :", list(marks.index))
+print("Values:", marks.values)
+print("dtype :", marks.dtype, "| size:", marks.size, "| name:", marks.name, "\n")
+
+print("=== 3. Indexing and slicing ===")
+print("By label marks['Bela'] :", marks["Bela"])
+print("By .loc marks.loc['Divya'] :", marks.loc["Divya"])
+print("By .iloc marks.iloc[0] :", marks.iloc[0])
+print("Slice by label ['Bela':'Divya']:\n", marks["Bela":"Divya"])
+print("Slice by position [1:3]:\n", marks.iloc[1:3])
+print("Marks > 75:\n", marks[marks > 75], "\n")
+
+print("=== 4. Arithmetic (vectorised) ===")
+print("Marks + 5 (grace):\n", marks + 5)
+print("Percentage:\n", (marks / 100 * 100).round(1), "\n")
+
+print("=== 5. Alignment of two Series ===")
+s1 = pd.Series([1, 2, 3], index=["a", "b", "c"])
+s2 = pd.Series([10, 20, 30], index=["b", "c", "d"])
+print("s1 + s2 (NaN for unmatched labels):\n", s1 + s2)
+print("s1.add(s2, fill_value=0):\n", s1.add(s2, fill_value=0), "\n")
+
+print("=== 6. Statistics ===")
+print("Sum:", marks.sum(), "| Mean:", marks.mean(), "| Median:", marks.median())
+print("Std:", round(marks.std(), 2), "| Min:", marks.min(), "| Max:", marks.max())
+print("Topper:", marks.idxmax(), "| Lowest:", marks.idxmin())
+print("Cumulative sum:\n", marks.cumsum())
+print(marks.describe(), "\n")
+
+print("=== 7. Sorting and ranking ===")
+print("Sorted by value (descending):\n", marks.sort_values(ascending=False))
+print("Sorted by index:\n", marks.sort_index())
+print("Rank:\n", marks.rank(ascending=False), "\n")
+
+print("=== 8. apply() and map() ===")
+grade = marks.apply(lambda m: "A" if m >= 85 else "B" if m >= 70 else "C")
+print("Grades:\n", grade)
+print("Mapped:\n", grade.map({"A": "Excellent", "B": "Good", "C": "Average"}), "\n")
+
+print("=== 9. Missing data ===")
+s = pd.Series([1, np.nan, 3, None, 5])
+print("isna:\n", s.isna())
+print("fillna(mean):\n", s.fillna(s.mean()))
+print("dropna:\n", s.dropna(), "\n")
+
+print("=== 10. Add, update and delete ===")
+marks["Farah"] = 88      # add
+marks["Amit"] = 80       # update
+marks = marks.drop("Chirag")   # delete
+print(marks, "\n")
+
+print("=== 11. unique() and value_counts() ===")
+city = pd.Series(["Pune", "Mumbai", "Pune", "Delhi", "Mumbai", "Pune"])
+print("Unique:", city.unique())
+print(city.value_counts())
+------------------------------ CODE END -------------------------------------
+
+
+==============================================================================
+PRACTICAL 2: TWO-DIMENSIONAL DATA USING DATAFRAMES
+==============================================================================
+AIM       : Create two-dimensional data using DataFrames and perform different operations on it.
+FILE NAME : p02_dataframe.py
+
+TERMINAL MEIN YE LIKHNA HAI (ek-ek line chalao):
+    pip install numpy
+    pip install pandas
+
+RUN KARNE KE LIYE:
+    python p02_dataframe.py
+
+----------------------------- CODE START ------------------------------------
+# Practical 2: Create two-dimensional data using DataFrames and perform operations
+import numpy as np
+import pandas as pd
+
+print("=== 1. Creating a DataFrame ===")
+df = pd.DataFrame({
+    "RollNo": [101, 102, 103, 104, 105, 106, 107, 108],
+    "Name": ["Amit", "Bela", "Chirag", "Divya", "Esha", "Farah", "Gopal", "Hina"],
+    "Dept": ["CS", "IT", "CS", "IT", "CS", "IT", "CS", "IT"],
+    "Maths": [78, 85, 62, 91, 70, 66, 88, 59],
+    "Stats": [72, 80, 58, 95, 65, 71, 84, 63],
+    "Python": [85, 90, 70, 98, 74, 68, 92, 61],
+})
+print(df, "\n")
+
+print("=== 2. Exploring the data ===")
+print("Shape:", df.shape, "| Columns:", list(df.columns))
+print(df.dtypes, "\n")
+print(df.head(3), "\n")
+print(df.describe().round(2), "\n")
+
+print("=== 3. Selecting data ===")
+print("One column:\n", df["Name"].head(3))
+print("Two columns:\n", df[["Name", "Maths"]].head(3))
+print("iloc[0:3, 1:3]:\n", df.iloc[0:3, 1:3])
+print("loc[2:4, ['Name','Python']]:\n", df.loc[2:4, ["Name", "Python"]], "\n")
+
+print("=== 4. Filtering ===")
+print("Maths > 80:\n", df[df["Maths"] > 80][["Name", "Maths"]])
+print("CS and Python >= 80:\n", df[(df["Dept"] == "CS") & (df["Python"] >= 80)])
+print("query():\n", df.query("Dept == 'IT' and Stats > 70")[["Name", "Stats"]], "\n")
+
+print("=== 5. Adding and modifying columns ===")
+df["Total"] = df[["Maths", "Stats", "Python"]].sum(axis=1)
+df["Percentage"] = (df["Total"] / 300 * 100).round(2)
+df["Result"] = np.where(df["Percentage"] >= 60, "Pass", "Fail")
+df = df.assign(Rank=df["Total"].rank(ascending=False).astype(int))
+print(df[["Name", "Total", "Percentage", "Result", "Rank"]], "\n")
+
+print("=== 6. Sorting, renaming and dropping ===")
+print(df.sort_values("Total", ascending=False)[["Name", "Total"]].head(3))
+renamed = df.rename(columns={"Dept": "Department"})
+print("Renamed columns:", list(renamed.columns))
+print("After dropping Rank:", list(df.drop(columns="Rank").columns), "\n")
+
+print("=== 7. Group by and aggregation ===")
+print(df.groupby("Dept")[["Maths", "Stats", "Python"]].mean().round(2))
+print(df.groupby("Dept")["Total"].agg(["count", "mean", "max", "min"]), "\n")
+
+print("=== 8. Merge and concat ===")
+heads = pd.DataFrame({"Dept": ["CS", "IT"], "HOD": ["Dr. Rao", "Dr. Iyer"]})
+print(df.merge(heads, on="Dept", how="left")[["Name", "Dept", "HOD"]].head(4))
+new_rows = pd.DataFrame({"RollNo": [109], "Name": ["Ishaan"], "Dept": ["CS"],
+                         "Maths": [75], "Stats": [70], "Python": [80]})
+print("Rows before/after concat:", len(df), "->", len(pd.concat([df, new_rows], ignore_index=True)), "\n")
+
+print("=== 9. apply(), missing values, index ===")
+print(df.apply(lambda r: r["Maths"] > r["Stats"], axis=1).value_counts())
+print("Missing values per column:\n", df.isna().sum().sum(), "in total")
+print(df.set_index("Name").loc[["Amit", "Divya"], ["Maths", "Python"]], "\n")
+
+print("=== 10. Save and reload ===")
+df.to_csv("students.csv", index=False)
+print(pd.read_csv("students.csv").head(3))
+------------------------------ CODE END -------------------------------------
+
+
+==============================================================================
+PRACTICAL 3: READING FILES, MISSING DATA AND OUTLIERS
+==============================================================================
+AIM       : Read data from JSON, HTML, XML and CSV files, check for missing data and outlier values, and handle them.
+FILE NAME : p03_read_files_clean.py
+
+TERMINAL MEIN YE LIKHNA HAI (ek-ek line chalao):
+    pip install numpy
+    pip install pandas
+    pip install matplotlib
+    pip install lxml
+
+RUN KARNE KE LIYE:
+    python p03_read_files_clean.py
+
+----------------------------- CODE START ------------------------------------
+# Practical 3: Read JSON, HTML, XML and CSV files, check missing data and outliers, handle them
+import os
+from io import StringIO
+import numpy as np
+import pandas as pd
+import warnings
+import matplotlib.pyplot as plt
+warnings.filterwarnings("ignore")
+
+os.makedirs("data", exist_ok=True)
+
+# ---------- Step 1: create a sample dataset with missing values and outliers ----------
+rng = np.random.default_rng(42)
+n = 30
+emp = pd.DataFrame({
+    "EmpID": np.arange(1, n + 1),
+    "Name": [f"Emp{i:02d}" for i in range(1, n + 1)],
+    "Dept": rng.choice(["HR", "IT", "Finance", "Sales"], n),
+    "Age": rng.integers(22, 58, n).astype(float),
+    "Salary": rng.normal(50000, 8000, n).round(0),
+})
+emp.loc[[3, 11, 20], "Age"] = np.nan      # missing ages
+emp.loc[[5, 17], "Salary"] = np.nan       # missing salaries
+emp.loc[8, "Dept"] = np.nan               # missing department
+emp.loc[2, "Salary"] = 250000             # outlier
+emp.loc[25, "Salary"] = 1000              # outlier
+emp.loc[14, "Age"] = 150                  # impossible age
+
+emp.to_csv("data/emp.csv", index=False)
+emp.to_json("data/emp.json", orient="records", indent=2)
+emp.to_html("data/emp.html", index=False)
+emp.to_xml("data/emp.xml", index=False)   # needs the lxml package
+
+# ---------- Step 2: read the four formats ----------
+df_csv = pd.read_csv("data/emp.csv")
+df_json = pd.read_json(StringIO(open("data/emp.json").read()))
+df_html = pd.read_html(StringIO(open("data/emp.html").read()))[0]   # returns a list of tables
+df_xml = pd.read_xml("data/emp.xml")
+print("=== Files read successfully ===")
+for name, d in [("CSV", df_csv), ("JSON", df_json), ("HTML", df_html), ("XML", df_xml)]:
+    print(f"{name:5s} shape={d.shape} missing cells={int(d.isna().sum().sum())}")
+df = df_csv.copy()
+
+# ---------- Step 3: check missing data ----------
+print("\n=== Missing values per column ===")
+print(df.isna().sum())
+print("Percentage missing:\n", (df.isna().mean() * 100).round(1))
+
+# ---------- Step 4: detect outliers (IQR rule and Z-score) ----------
+def iqr_bounds(s):
+    q1, q3 = s.quantile(0.25), s.quantile(0.75)
+    iqr = q3 - q1
+    return q1 - 1.5 * iqr, q3 + 1.5 * iqr
+
+print("\n=== Outlier detection ===")
+for col in ["Age", "Salary"]:
+    low, high = iqr_bounds(df[col])
+    out = df[(df[col] < low) | (df[col] > high)]
+    z = (df[col] - df[col].mean()) / df[col].std()
+    print(f"{col}: IQR limits = ({low:.0f}, {high:.0f}) -> {len(out)} outliers: "
+          f"{out[col].tolist()} | |z|>2.5 count = {(z.abs() > 2.5).sum()}")
+before = df[["Age", "Salary"]].copy()
+
+# ---------- Step 5: handle outliers, then missing values ----------
+for col in ["Age", "Salary"]:
+    low, high = iqr_bounds(df[col])
+    df.loc[(df[col] < low) | (df[col] > high), col] = np.nan   # treat outliers as missing
+df["Age"] = df["Age"].fillna(df["Age"].median())               # median imputation
+df["Salary"] = df["Salary"].fillna(df["Salary"].median())
+df["Dept"] = df["Dept"].fillna(df["Dept"].mode()[0])           # mode for category
+print("\n=== After cleaning ===")
+print("Missing cells:", int(df.isna().sum().sum()))
+print(df[["Age", "Salary"]].describe().round(1))
+df.to_csv("data/emp_clean.csv", index=False)
+
+# ---------- Step 6: visual check with box plots ----------
+fig, ax = plt.subplots(2, 2, figsize=(9, 6))
+for i, col in enumerate(["Age", "Salary"]):
+    ax[0, i].boxplot(before[col].dropna(), vert=False)
+    ax[0, i].set_title(f"{col} - before cleaning")
+    ax[1, i].boxplot(df[col], vert=False)
+    ax[1, i].set_title(f"{col} - after cleaning")
+plt.tight_layout()
+plt.savefig("p03_outliers.png", dpi=110)
+plt.show()
+------------------------------ CODE END -------------------------------------
+
+
+==============================================================================
+PRACTICAL 4: RESHAPING HIERARCHICAL DATA AND PIVOTING
+==============================================================================
+AIM       : Reshape hierarchical data and pivot DataFrame data.
+FILE NAME : p04_reshape_pivot.py
+
+TERMINAL MEIN YE LIKHNA HAI (ek-ek line chalao):
+    pip install numpy
+    pip install pandas
+
+RUN KARNE KE LIYE:
+    python p04_reshape_pivot.py
+
+----------------------------- CODE START ------------------------------------
+# Practical 4: Reshape hierarchical data and pivot DataFrame data
+import numpy as np
+import pandas as pd
+
+rng = np.random.default_rng(1)
+idx = pd.MultiIndex.from_product(
+    [[2023, 2024], ["Q1", "Q2", "Q3", "Q4"], ["East", "West"]],
+    names=["Year", "Quarter", "Region"])
+sales = pd.DataFrame({"Sales": rng.integers(100, 500, len(idx)),
+                      "Profit": rng.integers(10, 100, len(idx))}, index=idx)
+
+print("=== 1. Hierarchical (MultiIndex) data ===")
+print(sales.head(8), "\n")
+
+print("=== 2. Selecting from a MultiIndex ===")
+print("All of 2023 (first 4 rows):\n", sales.loc[2023].head(4))
+print("2024, Q3:\n", sales.loc[(2024, "Q3")])
+print("Cross-section - only East:\n", sales.xs("East", level="Region").head(4), "\n")
+
+print("=== 3. unstack() and stack() ===")
+wide = sales["Sales"].unstack("Region")
+print("unstack('Region'):\n", wide.head(4))
+print("unstack(level=0) -> years as columns:\n", sales["Sales"].unstack(0).head(4))
+print("stack() back to long:\n", wide.stack().head(4), "\n")
+
+print("=== 4. swaplevel() and sort_index() ===")
+swapped = sales.swaplevel("Year", "Region")
+print("After swaplevel (Region outer):\n", swapped.head(3))
+print("After sort_index(level='Region'):\n", swapped.sort_index(level="Region").head(3), "\n")
+
+print("=== 5. Aggregating on a level ===")
+print("Total by Year:\n", sales.groupby(level="Year").sum())
+print("Total by Region:\n", sales.groupby(level="Region")["Sales"].sum(), "\n")
+
+print("=== 6. reset_index() gives flat (long) data ===")
+flat = sales.reset_index()
+print(flat.head(4), "\n")
+
+print("=== 7. pivot() - needs unique index/column pairs ===")
+try:
+    flat.pivot(index="Quarter", columns="Region", values="Sales")   # Year repeats -> error
+except ValueError as e:
+    print("pivot() failed:", e)
+p1 = flat.pivot(index=["Year", "Quarter"], columns="Region", values="Sales")
+print("pivot() with Year+Quarter as index:\n", p1.head(4), "\n")
+
+print("=== 8. pivot_table() - aggregates duplicates ===")
+pt = flat.pivot_table(index="Quarter", columns="Region", values="Sales",
+                      aggfunc="sum", margins=True, margins_name="Total")
+print(pt, "\n")
+pt2 = flat.pivot_table(index="Year", columns="Region", values=["Sales", "Profit"], aggfunc="mean")
+print("Multiple values, mean:\n", pt2.round(1), "\n")
+
+print("=== 9. melt() - wide back to long ===")
+melted = p1.reset_index().melt(id_vars=["Year", "Quarter"], var_name="Region", value_name="Sales")
+print(melted.head(4), "\n")
+
+print("=== 10. crosstab() ===")
+print(pd.crosstab(flat["Year"], flat["Region"], values=flat["Sales"], aggfunc="sum"))
+------------------------------ CODE END -------------------------------------
+
+
+==============================================================================
+PRACTICAL 5: CONNECTING TO AND EXTRACTING FROM DATA SOURCES
+==============================================================================
+AIM       : Connect to and extract data from various data sources (Tableau equivalent in Python).
+FILE NAME : p05_data_sources.py
+
+TERMINAL MEIN YE LIKHNA HAI (ek-ek line chalao):
+    pip install numpy
+    pip install pandas
+    pip install openpyxl
+
+RUN KARNE KE LIYE:
+    python p05_data_sources.py
+
+----------------------------- CODE START ------------------------------------
+# Practical 5: Connect to and extract data from various data sources
+# (Python equivalent of Tableau "Connect" -> files, database, join, blend, extract)
+import os
+import sqlite3
+import numpy as np
+import pandas as pd
+
+os.makedirs("data_sources", exist_ok=True)
+rng = np.random.default_rng(7)
+
+# ---------- Prepare sample sources: CSV, Excel, JSON and a SQLite database ----------
+customers = pd.DataFrame({
+    "CustID": range(1, 9),
+    "CustName": ["Asha", "Bharat", "Chitra", "Dev", "Esha", "Farhan", "Gita", "Hari"],
+    "City": ["Mumbai", "Delhi", "Pune", "Chennai", "Mumbai", "Delhi", "Pune", "Chennai"],
+    "Segment": ["Consumer", "Corporate", "Consumer", "Home Office"] * 2})
+products = pd.DataFrame({
+    "ProdID": range(1, 6),
+    "ProdName": ["Laptop", "Phone", "Chair", "Desk", "Printer"],
+    "Category": ["Technology", "Technology", "Furniture", "Furniture", "Office"],
+    "UnitPrice": [55000, 22000, 4500, 9000, 7500]})
+orders = pd.DataFrame({
+    "OrderID": range(1001, 1041),
+    "OrderDate": pd.date_range("2024-01-01", periods=40, freq="7D"),
+    "CustID": rng.integers(1, 9, 40),
+    "ProdID": rng.integers(1, 6, 40),
+    "Qty": rng.integers(1, 10, 40)})
+targets = pd.DataFrame({"City": ["Mumbai", "Delhi", "Pune", "Chennai"],
+                        "SalesTarget": [500000, 900000, 1200000, 1500000]})
+
+orders.to_csv("data_sources/orders.csv", index=False)                  # CSV
+customers.to_excel("data_sources/customers.xlsx", index=False)         # Excel (openpyxl)
+products.to_json("data_sources/products.json", orient="records")       # JSON
+con = sqlite3.connect("data_sources/targets.db")                       # SQL database
+targets.to_sql("targets", con, if_exists="replace", index=False)
+con.close()
+
+# ---------- Step 1: connect to each source ----------
+o = pd.read_csv("data_sources/orders.csv", parse_dates=["OrderDate"])
+c = pd.read_excel("data_sources/customers.xlsx")
+p = pd.read_json("data_sources/products.json")
+con = sqlite3.connect("data_sources/targets.db")
+t = pd.read_sql_query("SELECT City, SalesTarget FROM targets", con)
+con.close()
+for name, d in [("orders.csv", o), ("customers.xlsx", c), ("products.json", p), ("targets.db", t)]:
+    print(f"Connected to {name:15s} rows={len(d):3d} columns={list(d.columns)}")
+
+# ---------- Step 2: understand fields (dimensions vs measures) ----------
+print("\n=== Field roles in orders ===")
+for col in o.columns:
+    is_measure = pd.api.types.is_numeric_dtype(o[col]) and col not in ("OrderID", "CustID", "ProdID")
+    role = "Measure" if is_measure else "Dimension"
+    print(f"{col:10s} {str(o[col].dtype):15s} {role}")
+
+# ---------- Step 3: relationships / joins across sources ----------
+data = (o.merge(c, on="CustID", how="left")
+          .merge(p, on="ProdID", how="left"))
+data["Sales"] = data["Qty"] * data["UnitPrice"]
+print("\n=== Joined data (orders + customers + products) ===")
+print(data[["OrderID", "OrderDate", "CustName", "City", "ProdName", "Qty", "Sales"]].head())
+
+# ---------- Step 4: data blending (aggregate one source, then combine with another) ----------
+city_sales = data.groupby("City", as_index=False)["Sales"].sum()
+blend = city_sales.merge(t, on="City")
+blend["Achieved_%"] = (blend["Sales"] / blend["SalesTarget"] * 100).round(1)
+print("\n=== Blend: sales (from files) vs target (from database) ===")
+print(blend)
+
+# ---------- Step 5: filter and create an extract ----------
+extract = data[(data["OrderDate"] >= "2024-03-01") & (data["Category"] == "Technology")]
+extract.to_csv("data_sources/extract_technology.csv", index=False)
+print("\nExtract saved: rows =", len(extract), "| columns =", extract.shape[1])
+
+# ---------- Step 6: run a SQL query on the joined data ----------
+con = sqlite3.connect(":memory:")
+data.to_sql("sales", con, index=False)
+q = ("SELECT Segment, COUNT(*) AS Orders, SUM(Sales) AS Sales "
+     "FROM sales GROUP BY Segment ORDER BY Sales DESC")
+print("\n=== Custom SQL on the data ===")
+print(pd.read_sql_query(q, con))
+con.close()
+------------------------------ CODE END -------------------------------------
+
+
+==============================================================================
+PRACTICAL 6: CALCULATIONS AND PARAMETERS
+==============================================================================
+AIM       : Perform calculations and create parameters (Tableau equivalent in Python).
+FILE NAME : p06_calculations_parameters.py
+
+TERMINAL MEIN YE LIKHNA HAI (ek-ek line chalao):
+    pip install numpy
+    pip install pandas
+    pip install matplotlib
+
+RUN KARNE KE LIYE:
+    python p06_calculations_parameters.py
+
+----------------------------- CODE START ------------------------------------
+# Practical 6: Calculations and parameters
+# (Python equivalent of Tableau calculated fields, LOD expressions, table calcs, parameters)
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(3)
+n = 240
+products = ["Chair", "Table", "Sofa", "Laptop", "Phone", "Tablet", "Pen", "Paper", "Binder"]
+df = pd.DataFrame({
+    "OrderDate": pd.to_datetime("2023-01-01") + pd.to_timedelta(rng.integers(0, 730, n), unit="D"),
+    "Region": rng.choice(["East", "West", "North", "South"], n),
+    "Product": rng.choice(products, n),
+    "Sales": rng.integers(2000, 60000, n).astype(float),
+    "Discount": rng.choice([0, 0.05, 0.1, 0.2, 0.3], n),
+})
+df["Cost"] = (df["Sales"] * rng.uniform(0.55, 0.95, n)).round(0)
+
+print("=== 1. Basic calculated field ===")
+df["Profit"] = df["Sales"] * (1 - df["Discount"]) - df["Cost"]
+print(df[["Product", "Sales", "Discount", "Cost", "Profit"]].head(4).round(1), "\n")
+
+print("=== 2. Aggregate calculation: SUM(Profit)/SUM(Sales) ===")
+by_region = df.groupby("Region").agg(Sales=("Sales", "sum"), Profit=("Profit", "sum"))
+by_region["Profit Ratio %"] = (by_region["Profit"] / by_region["Sales"] * 100).round(2)
+print(by_region.round(0))
+print("Note: average of row-level ratios =",
+      round((df["Profit"] / df["Sales"]).mean() * 100, 2), "% (different from the aggregate ratio)\n")
+
+print("=== 3. Logical calculation: IF / ELSEIF / CASE ===")
+df["Profit Category"] = np.select([df["Profit"] > 5000, df["Profit"] > 0],
+                                  ["High Profit", "Low Profit"], default="Loss")
+df["Group"] = df["Product"].map({"Chair": "Furniture", "Table": "Furniture", "Sofa": "Furniture",
+                                 "Laptop": "Technology", "Phone": "Technology", "Tablet": "Technology"}
+                                ).fillna("Office Supplies")
+print(df["Profit Category"].value_counts(), "\n")
+
+print("=== 4. String and date calculations ===")
+df["Product Code"] = df["Product"].str.upper().str[:3] + "-" + df["OrderDate"].dt.strftime("%y%m")
+df["Year"] = df["OrderDate"].dt.year
+df["Month"] = df["OrderDate"].dt.to_period("M")
+print(df[["Product", "OrderDate", "Product Code", "Year"]].head(3), "\n")
+
+print("=== 5. LOD expression: {FIXED Region : SUM(Sales)} ===")
+df["Region Sales (FIXED)"] = df.groupby("Region")["Sales"].transform("sum")
+df["Share of Region %"] = (df["Sales"] / df["Region Sales (FIXED)"] * 100).round(3)
+print(df[["Region", "Sales", "Region Sales (FIXED)", "Share of Region %"]].head(3), "\n")
+
+print("=== 6. Table calculations: running total and percent of total ===")
+monthly = df.groupby("Month")["Sales"].sum().to_frame("Sales")
+monthly["Running Total"] = monthly["Sales"].cumsum()
+monthly["% of Total"] = (monthly["Sales"] / monthly["Sales"].sum() * 100).round(2)
+monthly["Month-on-Month %"] = (monthly["Sales"].pct_change() * 100).round(1)
+print(monthly.head(5), "\n")
+
+print("=== 7. Parameters (function arguments act like Tableau parameters) ===")
+def top_products(data, measure="Sales", top_n=5, extra_discount=0.0, region="All"):
+    d = data if region == "All" else data[data["Region"] == region]
+    d = d.assign(**{"Adj Profit": d["Sales"] * (1 - d["Discount"] - extra_discount) - d["Cost"]})
+    col = "Adj Profit" if measure == "Profit" else "Sales"
+    return d.groupby("Product")[col].sum().sort_values(ascending=False).head(top_n)
+
+print("Top 3 by Sales (All regions):\n", top_products(df, "Sales", 3).round(0))
+print("Top 3 by Profit with an extra 10% discount (West):\n",
+      top_products(df, "Profit", 3, extra_discount=0.10, region="West").round(0), "\n")
+
+fig, axes = plt.subplots(1, 2, figsize=(11, 4))
+top_products(df, "Sales", 5).plot.barh(ax=axes[0], color="#1f77b4")
+axes[0].set_title("Parameter: Measure=Sales, Top N=5"); axes[0].invert_yaxis()
+top_products(df, "Profit", 5, extra_discount=0.10).plot.barh(ax=axes[1], color="#ff7f0e")
+axes[1].set_title("Parameter: Measure=Profit, Top N=5, +10% discount"); axes[1].invert_yaxis()
+plt.tight_layout()
+plt.savefig("p06_parameters.png", dpi=110)
+plt.show()
+------------------------------ CODE END -------------------------------------
+
+
+==============================================================================
+PRACTICAL 7: DASHBOARDS FOR DIFFERENT DISPLAYS AND DEVICES
+==============================================================================
+AIM       : Design dashboards for desktop, tablet and phone displays (Tableau equivalent in Python).
+FILE NAME : p07_dashboards_devices.py
+
+TERMINAL MEIN YE LIKHNA HAI (ek-ek line chalao):
+    pip install numpy
+    pip install pandas
+    pip install matplotlib
+
+RUN KARNE KE LIYE:
+    python p07_dashboards_devices.py
+
+----------------------------- CODE START ------------------------------------
+# Practical 7: Design dashboards for different displays and devices
+# (Python equivalent of Tableau device layouts: Desktop, Tablet, Phone)
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import matplotlib.dates as mdates
+from matplotlib.gridspec import GridSpec
+
+rng = np.random.default_rng(5)
+months = pd.date_range("2024-01-01", periods=12, freq="MS")
+monthly = pd.DataFrame({"Month": months,
+                        "Sales": (300 + np.arange(12) * 12 + rng.normal(0, 15, 12)).round(0)})
+region = pd.Series({"East": 820, "West": 990, "North": 640, "South": 760})
+category = pd.Series({"Furniture": 1250, "Technology": 1900, "Office": 1060})
+kpis = {"Total Sales": f"{monthly['Sales'].sum():,.0f}",
+        "Avg / Month": f"{monthly['Sales'].mean():,.0f}",
+        "Best Month": monthly.loc[monthly['Sales'].idxmax(), 'Month'].strftime('%b')}
+colors = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728"]
+
+def kpi(ax, title, value):
+    ax.axis("off")
+    ax.add_patch(plt.Rectangle((0, 0), 1, 1, transform=ax.transAxes, color="#eef3f8"))
+    ax.text(0.5, 0.65, value, ha="center", va="center", fontsize=20, weight="bold", color="#1f4e79")
+    ax.text(0.5, 0.25, title, ha="center", va="center", fontsize=10, color="#555555")
+
+def line(ax, small=False):
+    ax.plot(monthly["Month"], monthly["Sales"], marker="o", color=colors[0])
+    ax.set_title("Monthly Sales Trend", fontsize=11, weight="bold")
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
+    ax.grid(alpha=0.3)
+    if small:
+        ax.tick_params(labelsize=8)
+
+def bars(ax):
+    ax.bar(region.index, region.values, color=colors)
+    ax.set_title("Sales by Region", fontsize=11, weight="bold")
+    ax.grid(axis="y", alpha=0.3)
+
+def donut(ax):
+    ax.pie(category.values, labels=category.index, autopct="%1.0f%%", startangle=90,
+           wedgeprops=dict(width=0.45), colors=colors)
+    ax.set_title("Sales by Category", fontsize=11, weight="bold")
+
+def desktop():          # wide layout: 3 columns
+    fig = plt.figure(figsize=(14, 7.5))
+    gs = GridSpec(3, 3, figure=fig, height_ratios=[0.6, 2, 2])
+    for i, (k, v) in enumerate(kpis.items()):
+        kpi(fig.add_subplot(gs[0, i]), k, v)
+    line(fig.add_subplot(gs[1, :2])); donut(fig.add_subplot(gs[1, 2]))
+    bars(fig.add_subplot(gs[2, :]))
+    fig.suptitle("Sales Dashboard - DESKTOP (1366 x 768)", fontsize=14, weight="bold")
+    return fig
+
+def tablet():           # medium layout
+    fig = plt.figure(figsize=(8, 8.5))
+    gs = GridSpec(3, 3, figure=fig, height_ratios=[0.6, 2, 2])
+    for i, (k, v) in enumerate(kpis.items()):
+        kpi(fig.add_subplot(gs[0, i]), k, v)
+    line(fig.add_subplot(gs[1, :]), small=True)
+    bars(fig.add_subplot(gs[2, :2])); donut(fig.add_subplot(gs[2, 2]))
+    fig.suptitle("Sales Dashboard - TABLET (768 x 1024)", fontsize=13, weight="bold")
+    return fig
+
+def phone():            # narrow layout: single column
+    fig = plt.figure(figsize=(4, 9))
+    gs = GridSpec(4, 1, figure=fig, height_ratios=[1.2, 2, 2, 2])
+    ax = fig.add_subplot(gs[0]); ax.axis("off")
+    for i, (k, v) in enumerate(kpis.items()):
+        ax.text(0.5, 0.85 - i * 0.32, f"{k}: {v}", ha="center", fontsize=12,
+                weight="bold", color="#1f4e79", transform=ax.transAxes)
+    line(fig.add_subplot(gs[1]), small=True); bars(fig.add_subplot(gs[2])); donut(fig.add_subplot(gs[3]))
+    fig.suptitle("Sales Dashboard - PHONE", fontsize=12, weight="bold")
+    return fig
+
+for name, build in [("desktop", desktop), ("tablet", tablet), ("phone", phone)]:
+    fig = build()
+    fig.tight_layout()
+    fig.savefig(f"p07_dashboard_{name}.png", dpi=100)
+    print("Saved", f"p07_dashboard_{name}.png", "-> figure size (inches):", fig.get_size_inches())
+plt.show()
+------------------------------ CODE END -------------------------------------
+
+
+==============================================================================
+PRACTICAL 8: TREND MODEL AND FORECASTING
+==============================================================================
+AIM       : Create a trend model using data, analyse it and use it for forecasting.
+FILE NAME : p08_trend_forecast.py
+
+TERMINAL MEIN YE LIKHNA HAI (ek-ek line chalao):
+    pip install numpy
+    pip install pandas
+    pip install matplotlib
+    pip install scipy
+
+RUN KARNE KE LIYE:
+    python p08_trend_forecast.py
+
+----------------------------- CODE START ------------------------------------
+# Practical 8: Create a trend model from data, analyse it and use it for forecasting
+# (Python equivalent of a trend/regression add-in such as Analyse-it)
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from scipy import stats
+
+# ---------- Step 1: monthly sales data (trend + seasonality + noise) ----------
+rng = np.random.default_rng(11)
+dates = pd.date_range("2021-01-01", periods=48, freq="MS")
+t = np.arange(48)
+sales = 200 + 3.2 * t + 25 * np.sin(2 * np.pi * t / 12) + rng.normal(0, 8, 48)
+s = pd.Series(sales.round(1), index=dates, name="Sales")
+print(s.describe().round(1), "\n")
+
+# ---------- Step 2: trend analysis (linear regression with scipy) ----------
+res = stats.linregress(t, s.values)
+print("=== Linear trend analysis ===")
+print(f"Slope = {res.slope:.2f} per month | Intercept = {res.intercept:.1f}")
+print(f"R-squared = {res.rvalue ** 2:.3f} | p-value = {res.pvalue:.2e} (trend is significant)\n")
+
+# ---------- Step 3: moving average smoothing ----------
+ma = s.rolling(window=12, center=True).mean()
+
+# ---------- Step 4: trend + seasonality model using least squares ----------
+def design(index, start):
+    X = pd.DataFrame({"const": 1.0, "t": (index.year - start.year) * 12 + index.month - start.month},
+                     index=index)
+    for m in range(2, 13):
+        X[f"m{m}"] = (index.month == m).astype(float)
+    return X
+
+train, test = s.iloc[:36], s.iloc[36:]
+beta, *_ = np.linalg.lstsq(design(train.index, s.index[0]).values, train.values, rcond=None)
+pred_test = pd.Series(design(test.index, s.index[0]).values @ beta, index=test.index)
+lin = np.polyfit(np.arange(36), train.values, 1)                 # simple linear benchmark
+lin_pred = pd.Series(np.polyval(lin, np.arange(36, 48)), index=test.index)
+
+def metrics(actual, pred):
+    e = actual - pred
+    return {"MAE": e.abs().mean(), "RMSE": np.sqrt((e ** 2).mean()),
+            "MAPE %": (e.abs() / actual).mean() * 100}
+
+print("=== Accuracy on the last 12 months (test data) ===")
+print(pd.DataFrame({"Linear trend": metrics(test, lin_pred),
+                    "Trend + seasonality": metrics(test, pred_test)}).round(2), "\n")
+
+# ---------- Step 5: refit on all data and forecast the next 12 months ----------
+X_all = design(s.index, s.index[0])
+beta_all, *_ = np.linalg.lstsq(X_all.values, s.values, rcond=None)
+resid_sd = np.std(s.values - X_all.values @ beta_all, ddof=X_all.shape[1])
+future = pd.date_range(s.index[-1] + pd.offsets.MonthBegin(1), periods=12, freq="MS")
+fc = pd.Series(design(future, s.index[0]).values @ beta_all, index=future)
+forecast = pd.DataFrame({"Forecast": fc, "Lower 95%": fc - 1.96 * resid_sd,
+                         "Upper 95%": fc + 1.96 * resid_sd})
+print("=== 12-month forecast ===")
+print(forecast.round(1), "\n")
+
+# ---------- Step 6: plot ----------
+plt.figure(figsize=(11, 5))
+plt.plot(s, label="Actual", color="#1f77b4")
+plt.plot(ma, label="12-month moving average", color="gray", linestyle="--")
+plt.plot(pred_test, label="Test prediction", color="#2ca02c")
+plt.plot(forecast["Forecast"], label="Forecast", color="#d62728", marker="o", markersize=3)
+plt.fill_between(forecast.index, forecast["Lower 95%"], forecast["Upper 95%"], color="#d62728", alpha=0.15)
+plt.title("Sales Trend Model and 12-Month Forecast"); plt.legend(); plt.grid(alpha=0.3)
+plt.tight_layout()
+plt.savefig("p08_forecast.png", dpi=110)
+plt.show()
+------------------------------ CODE END -------------------------------------
+
+
+==============================================================================
+PRACTICAL 9: GEOSPATIAL FEATURE MAPS
+==============================================================================
+AIM       : Create geospatial feature maps using latitude and longitude data (Tableau equivalent in Python).
+FILE NAME : p09_geospatial.py
+
+TERMINAL MEIN YE LIKHNA HAI (ek-ek line chalao):
+    pip install numpy
+    pip install pandas
+    pip install matplotlib
+
+    (Optional, sirf interactive HTML map ke liye:)
+    pip install folium
+
+RUN KARNE KE LIYE:
+    python p09_geospatial.py
+
+----------------------------- CODE START ------------------------------------
+# Practical 9: Geospatial feature maps
+# (Python equivalent of Tableau maps using latitude / longitude fields)
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+cities = pd.DataFrame({
+    "City": ["Mumbai", "Delhi", "Bengaluru", "Chennai", "Kolkata", "Hyderabad",
+             "Pune", "Ahmedabad", "Jaipur", "Lucknow"],
+    "Latitude": [19.076, 28.704, 12.972, 13.083, 22.573, 17.385, 18.520, 23.023, 26.912, 26.847],
+    "Longitude": [72.878, 77.102, 77.595, 80.271, 88.364, 78.487, 73.857, 72.571, 75.787, 80.947],
+    "Sales": [950, 880, 760, 640, 590, 610, 520, 450, 330, 300],          # in lakh
+    "Population": [20.4, 32.9, 13.6, 11.5, 15.1, 10.5, 7.2, 8.7, 4.1, 3.9],   # in million
+})
+
+# ---------- Step 1: derive geographic fields ----------
+def haversine(lat1, lon1, lat2, lon2):
+    """Great-circle distance in km between two latitude/longitude points."""
+    r = 6371.0
+    p1, p2 = np.radians(lat1), np.radians(lat2)
+    dphi, dlmb = p2 - p1, np.radians(lon2 - lon1)
+    a = np.sin(dphi / 2) ** 2 + np.cos(p1) * np.cos(p2) * np.sin(dlmb / 2) ** 2
+    return 2 * r * np.arcsin(np.sqrt(a))
+
+hq = cities.loc[cities["City"] == "Mumbai"].iloc[0]
+cities["Distance from Mumbai (km)"] = haversine(hq["Latitude"], hq["Longitude"],
+                                                cities["Latitude"], cities["Longitude"]).round(0)
+zone_map = {"Mumbai": "West", "Pune": "West", "Ahmedabad": "West", "Delhi": "North", "Jaipur": "North",
+            "Lucknow": "North", "Bengaluru": "South", "Chennai": "South", "Hyderabad": "South",
+            "Kolkata": "East"}
+cities["Zone"] = cities["City"].map(zone_map)
+cities["Sales per Million"] = (cities["Sales"] / cities["Population"]).round(1)
+print(cities[["City", "Zone", "Sales", "Distance from Mumbai (km)", "Sales per Million"]], "\n")
+print("Sales by zone:\n", cities.groupby("Zone")["Sales"].sum(), "\n")
+
+# ---------- Step 2: symbol (bubble) map ----------
+fig, ax = plt.subplots(figsize=(8, 8))
+sc = ax.scatter(cities["Longitude"], cities["Latitude"], s=cities["Population"] * 40,
+                c=cities["Sales"], cmap="YlOrRd", edgecolor="black", alpha=0.85)
+for _, r in cities.iterrows():
+    ax.annotate(r["City"], (r["Longitude"], r["Latitude"]), xytext=(6, 6),
+                textcoords="offset points", fontsize=9)
+ax.set_xlim(66, 92); ax.set_ylim(8, 33)
+ax.set_aspect(1 / np.cos(np.radians(22)))      # correct the stretching of longitude
+ax.set_xlabel("Longitude"); ax.set_ylabel("Latitude")
+ax.set_title("Sales by City (colour = Sales, size = Population)")
+plt.colorbar(sc, label="Sales (lakh)")
+ax.grid(alpha=0.3)
+plt.tight_layout()
+plt.savefig("p09_geo_map.png", dpi=110)
+plt.show()
+
+# ---------- Step 3: optional interactive web map (only if folium is installed) ----------
+try:
+    import folium
+    m = folium.Map(location=[22.5, 79], zoom_start=5)
+    for _, r in cities.iterrows():
+        folium.CircleMarker([r["Latitude"], r["Longitude"]], radius=r["Sales"] / 60,
+                            popup=f"{r['City']}: {r['Sales']} lakh", color="crimson",
+                            fill=True, fill_opacity=0.6).add_to(m)
+    m.save("p09_interactive_map.html")
+    print("Interactive map saved as p09_interactive_map.html")
+except ImportError:
+    print("folium not installed - run 'pip install folium' for the interactive map (optional).")
+------------------------------ CODE END -------------------------------------
+
+
+==============================================================================
+PRACTICAL 10: DASHBOARD AND STORYTELLING
+==============================================================================
+AIM       : Create a dashboard and a data story (Tableau equivalent in Python).
+FILE NAME : p10_dashboard_story.py
+
+TERMINAL MEIN YE LIKHNA HAI (ek-ek line chalao):
+    pip install numpy
+    pip install pandas
+    pip install matplotlib
+
+RUN KARNE KE LIYE:
+    python p10_dashboard_story.py
+
+----------------------------- CODE START ------------------------------------
+# Practical 10: Dashboard and storytelling
+# (Python equivalent of a Tableau dashboard and a Story made of sequenced sheets)
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from matplotlib.backends.backend_pdf import PdfPages
+from matplotlib.gridspec import GridSpec
+
+rng = np.random.default_rng(21)
+dates = pd.date_range("2023-01-01", periods=24, freq="MS")
+regions = ["East", "West", "North", "South"]
+rows = []
+for d in dates:
+    for r_i, r in enumerate(regions):
+        base = 100 + r_i * 15 + (d.month - 1) * 2 + (d.year - 2023) * 25
+        sales = base + rng.normal(0, 8)
+        rows.append((d, r, sales, sales * rng.uniform(0.08, 0.22)))
+df = pd.DataFrame(rows, columns=["Month", "Region", "Sales", "Profit"])
+df["Year"] = df["Month"].dt.year
+
+by_year = df.groupby("Year")[["Sales", "Profit"]].sum()
+growth = (by_year.loc[2024, "Sales"] / by_year.loc[2023, "Sales"] - 1) * 100
+by_region = df.groupby("Region")[["Sales", "Profit"]].sum()
+by_region["Margin %"] = by_region["Profit"] / by_region["Sales"] * 100
+monthly = df.groupby("Month")["Sales"].sum()
+best_region = by_region["Sales"].idxmax()
+best_margin = by_region["Margin %"].idxmax()
+m23 = df[df["Year"] == 2023].groupby(df["Month"].dt.month)["Sales"].sum()
+m24 = df[df["Year"] == 2024].groupby(df["Month"].dt.month)["Sales"].sum()
+months_up = int((m24 > m23).sum())
+print(by_year.round(0)); print(by_region.round(1))
+print(f"Sales growth 2023 -> 2024: {growth:.1f}%")
+
+blue, orange = "#1f4e79", "#ed7d31"
+
+# ---------- Dashboard: several views on one page ----------
+fig = plt.figure(figsize=(13, 8))
+gs = GridSpec(3, 4, figure=fig, height_ratios=[0.7, 2, 2])
+tiles = [("Total Sales", f"{df['Sales'].sum():,.0f}"), ("Total Profit", f"{df['Profit'].sum():,.0f}"),
+         ("Profit Margin", f"{df['Profit'].sum() / df['Sales'].sum() * 100:.1f}%"),
+         ("YoY Growth", f"{growth:.1f}%")]
+for i, (k, v) in enumerate(tiles):
+    ax = fig.add_subplot(gs[0, i]); ax.axis("off")
+    ax.add_patch(plt.Rectangle((0, 0), 1, 1, transform=ax.transAxes, color="#eef3f8"))
+    ax.text(0.5, 0.62, v, ha="center", fontsize=20, weight="bold", color=blue, transform=ax.transAxes)
+    ax.text(0.5, 0.2, k, ha="center", fontsize=10, color="#555", transform=ax.transAxes)
+ax1 = fig.add_subplot(gs[1, :3]); ax1.plot(monthly.index, monthly.values, color=blue, marker="o")
+ax1.set_title("Monthly Sales Trend", weight="bold"); ax1.grid(alpha=0.3)
+ax2 = fig.add_subplot(gs[1, 3]); ax2.pie(by_region["Sales"], labels=by_region.index, autopct="%1.0f%%")
+ax2.set_title("Share by Region", weight="bold")
+ax3 = fig.add_subplot(gs[2, :2]); by_region["Sales"].plot.bar(ax=ax3, color=blue, rot=0)
+ax3.set_title("Sales by Region", weight="bold"); ax3.grid(axis="y", alpha=0.3)
+ax4 = fig.add_subplot(gs[2, 2:]); by_region["Margin %"].plot.bar(ax=ax4, color=orange, rot=0)
+ax4.set_title("Profit Margin % by Region", weight="bold"); ax4.grid(axis="y", alpha=0.3)
+fig.suptitle("Sales Performance Dashboard 2023-2024", fontsize=15, weight="bold")
+fig.tight_layout()
+fig.savefig("p10_dashboard.png", dpi=100)
+
+# ---------- Story: a sequence of pages, each with a headline caption ----------
+def caption(fig, headline, text):
+    fig.text(0.5, 0.95, headline, ha="center", fontsize=18, weight="bold", color=blue)
+    fig.text(0.5, 0.905, text, ha="center", fontsize=11, color="#444")
+
+with PdfPages("p10_story.pdf") as pdf:
+    # Page 1: title
+    f = plt.figure(figsize=(11, 6)); f.patch.set_facecolor("#eef3f8")
+    f.text(0.5, 0.6, "Sales Story 2023-2024", ha="center", fontsize=30, weight="bold", color=blue)
+    f.text(0.5, 0.45, "From growth to where the margin is made", ha="center", fontsize=14)
+    pdf.savefig(f); plt.close(f)
+
+    # Page 2: growth
+    f, ax = plt.subplots(figsize=(11, 6)); f.subplots_adjust(top=0.8)
+    caption(f, f"Sales grew {growth:.0f}% in one year",
+            f"{months_up} of 12 months in 2024 beat the same month of 2023")
+    for y, c in [(2023, "gray"), (2024, blue)]:
+        d = df[df["Year"] == y].groupby("Month")["Sales"].sum()
+        ax.plot(range(1, 13), d.values, marker="o", color=c, label=str(y))
+    ax.set_xlabel("Month"); ax.legend(); ax.grid(alpha=0.3)
+    pdf.savefig(f); plt.close(f)
+
+    # Page 3: largest region
+    f, ax = plt.subplots(figsize=(11, 6)); f.subplots_adjust(top=0.8)
+    caption(f, f"{best_region} is the largest region", f"Best profit margin belongs to {best_margin}")
+    by_region["Sales"].plot.bar(ax=ax, color=[orange if r == best_region else blue for r in by_region.index],
+                                rot=0)
+    pdf.savefig(f); plt.close(f)
+
+    # Page 4: best margin
+    f, ax = plt.subplots(figsize=(11, 6)); f.subplots_adjust(top=0.8)
+    caption(f, f"{best_margin} earns the best margin", "Margin % = Profit / Sales")
+    by_region["Margin %"].plot.bar(ax=ax, color=[orange if r == best_margin else blue for r in by_region.index],
+                                   rot=0)
+    pdf.savefig(f); plt.close(f)
+
+    # Page 5: recommendations
+    f = plt.figure(figsize=(11, 6)); f.patch.set_facecolor("#eef3f8")
+    f.text(0.5, 0.8, "Recommendations", ha="center", fontsize=26, weight="bold", color=blue)
+    for i, line in enumerate([f"1. Keep investing in {best_region} to protect the volume lead.",
+                              f"2. Learn from {best_margin} pricing and copy it in other regions.",
+                              "3. Track monthly growth and margin on this dashboard."]):
+        f.text(0.12, 0.6 - i * 0.12, line, fontsize=15)
+    pdf.savefig(f); plt.close(f)
+
+print("Saved p10_dashboard.png and p10_story.pdf (5 pages)")
+plt.show()
+------------------------------ CODE END -------------------------------------
